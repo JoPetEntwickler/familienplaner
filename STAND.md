@@ -24,13 +24,15 @@ Stand: 17. Dezember 2026
          (im Menü unter „Datenbanken und Speicher“ → Firestore)
    - [x] 2b Anmeldung mit Google eingeschaltet (Authentication)
    - [x] 2c Web-App registriert (Firebase-Projekt-ID: `die-4-peters`)
-3. [ ] **Du:** kostenloses Konto auf github.com anlegen (mit privater E-Mail-Adresse). ← **hier geht es weiter**
+3. [x] **Du:** GitHub-Konto `JoPetEntwickler` angelegt, mit Claude verbunden, Claude-App für den Ordner `familienplaner` installiert.
 4. [x] **Claude:** App umgebaut: Firebase statt Claude, Google-Anmeldung, Zugangsliste
        (wer sich zuerst anmeldet, wird Verwalter), Offline-Fähigkeit, App-Symbol für den Startbildschirm.
        Getestet auf simuliertem Android-Handy (echte Google-Anmeldung noch nicht getestet).
-5. [ ] **Claude:** Code in dein GitHub-Repository legen und die Webseite freischalten.
+5. [x] **Claude:** Code liegt in https://github.com/JoPetEntwickler/familienplaner
+5a. [ ] **Du:** Webseite einschalten: im Ordner auf GitHub → Settings → Pages → Branch `main`, Ordner `/ (root)` → Save. ← **hier geht es weiter**
+       Adresse der App danach: https://jopetentwickler.github.io/familienplaner/
 5b. [ ] **Du, mit Anleitung:** in Firebase die neue Webadresse erlauben
-       (Authentication → Einstellungen → Autorisierte Domains → `DEINNAME.github.io`).
+       (Authentication → Einstellungen → Autorisierte Domains → `jopetentwickler.github.io`).
 5c. [ ] **Du:** als Erste/r in der App anmelden → „Kein Zugang“ erscheint → dort die fertigen Regeln
        kopieren → in Firebase unter Firestore → Regeln einfügen → Veröffentlichen → App neu laden.
 5d. [ ] **Du:** in der App unter „Familie“ die Google-Adressen der Familie freischalten.
