@@ -39,6 +39,15 @@ Stand: 17. Dezember 2026 · **Die App läuft unabhängig von Claude:** https://j
 6. [ ] **Alle:** neuen Link auf den Handys öffnen und auf den Startbildschirm legen.
 7. [ ] **Danach:** die Version bei Claude löschen.
 
+## Version 2 (Kalender-Ausbau)
+- [x] Mehrere Personen pro Termin (Farbstreifen je Person)
+- [x] Terminarten mit Farbe: Familie, Arbeit Johannes, Arbeit Andrea, Urlaub, Mama&Papa Zeit (unter „Familie“ änderbar)
+- [x] Mehrtägige Termine, Wiederholung täglich/wöchentlich/monatlich/jährlich, Termine bearbeiten
+- [x] Fotos (verkleinert in der Datenbank) und Links (z. B. Proton Drive), Notiz, Ort
+- [x] Import von .ics-Dateien mit Vorschau, Zuordnung der Labels zu Terminarten, Import wieder löschbar
+- [ ] **Du:** Schutzregeln in Firebase erneuern (die App zeigt den Hinweis mit fertigem Text) ← **hier geht es weiter**
+- [ ] **Du, mit Anleitung:** TimeTree mit dem Programm „TimeTree Exporter“ als .ics exportieren und in der App importieren
+
 ## Dateien der App
 - `index.html`: die App selbst
 - `manifest.webmanifest`, `icon-192.png`, `icon-512.png`: damit sie als App auf den Startbildschirm passt
