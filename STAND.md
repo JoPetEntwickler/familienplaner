@@ -1,6 +1,6 @@
 # Familienplaner: Projektstand
 
-Stand: 17. Dezember 2026
+Stand: 17. Dezember 2026 · **Die App läuft unabhängig von Claude:** https://jopetentwickler.github.io/familienplaner/
 
 ## Was es schon gibt
 - Eine fertige erste Version der Familien-App (Web-App, auf Android-Handys getestet).
@@ -29,13 +29,13 @@ Stand: 17. Dezember 2026
        (wer sich zuerst anmeldet, wird Verwalter), Offline-Fähigkeit, App-Symbol für den Startbildschirm.
        Getestet auf simuliertem Android-Handy (echte Google-Anmeldung noch nicht getestet).
 5. [x] **Claude:** Code liegt in https://github.com/JoPetEntwickler/familienplaner
-5a. [ ] **Du:** Webseite einschalten: im Ordner auf GitHub → Settings → Pages → Branch `main`, Ordner `/ (root)` → Save. ← **hier geht es weiter**
-       Adresse der App danach: https://jopetentwickler.github.io/familienplaner/
-5b. [ ] **Du, mit Anleitung:** in Firebase die neue Webadresse erlauben
+5a. [x] **Du:** Webseite eingeschaltet: im Ordner auf GitHub → Settings → Pages → Branch `main`, Ordner `/ (root)` → Save.
+       Adresse der App: https://jopetentwickler.github.io/familienplaner/
+5b. [x] **Du:** in Firebase die neue Webadresse erlaubt
        (Authentication → Einstellungen → Autorisierte Domains → `jopetentwickler.github.io`).
-5c. [ ] **Du:** als Erste/r in der App anmelden → „Kein Zugang“ erscheint → dort die fertigen Regeln
+5c. [x] **Du:** als Erste/r in der App anmelden → „Kein Zugang“ erscheint → dort die fertigen Regeln
        kopieren → in Firebase unter Firestore → Regeln einfügen → Veröffentlichen → App neu laden.
-5d. [ ] **Du:** in der App unter „Familie“ die Google-Adressen der Familie freischalten.
+5d. [ ] **Du:** in der App unter „Familie“ die Google-Adressen der Familie freischalten. ← **hier geht es weiter**
 6. [ ] **Alle:** neuen Link auf den Handys öffnen und auf den Startbildschirm legen.
 7. [ ] **Danach:** die Version bei Claude löschen.
 
