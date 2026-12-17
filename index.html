@@ -351,7 +351,7 @@ function start(s){
  COLS.forEach(c=>s.sub(c,(rows,cached)=>{S[c]=rows;if(c==='types'&&!cached)S._typesLive=true;render();setup()}));
  evFrom=addDays(ymd(new Date()),-120);s.subEvents(evFrom,rows=>{S.events=rows;render()});
 }
-function stop(){store=null;[...COLS,'events'].forEach(c=>S[c]=[]);S.cfg={emails:[]};S._typesLive=false;render()}
+function stop(){store=null;S._denied=false;[...COLS,'events'].forEach(c=>S[c]=[]);S.cfg={emails:[]};S._typesLive=false;render()}
 /* Einmalige Einrichtung durch die verwaltende Person: Terminarten anlegen, alte Termine umstellen */
 async function setup(){
  if(setupDone||!store||!S.cfg.owner||store.me!==S.cfg.owner||!S._typesLive)return;
@@ -402,8 +402,8 @@ function gate(mode,email,code){
 }
 const fail=e=>{console.warn(e);
  if(e?.code==='permission-denied'){
-  if(store&&store.me===S.cfg.owner){if(!deniedShown){deniedShown=true;showRules(store.me);$('#rulesAlert').hidden=false;scrollTo(0,0)}}
-  else toast('Keine Berechtigung. Bitte die verwaltende Person, die Schutzregeln zu erneuern.');
+  S._denied=true;render();
+  if(!(store&&S.cfg.owner&&store.me===S.cfg.owner))setTimeout(()=>{if(store&&store.me!==S.cfg.owner)toast('Keine Berechtigung. Bitte die verwaltende Person, die Schutzregeln zu erneuern.')},2500);
  }else toast('Da hat etwas nicht geklappt. Bitte Internetverbindung prüfen.')};
 window.FP={start,stop,gate,fail};
 $$('[data-copyrules]').forEach(b=>b.addEventListener('click',()=>{const t=b.parentElement.querySelector('[data-rules]')||$('[data-rules]');navigator.clipboard.writeText(t.textContent).then(()=>toast('Regeln kopiert'),()=>toast('Kopieren ging nicht. Bitte den Text markieren und kopieren.'))}));
@@ -471,6 +471,7 @@ function render(){
  const me=store?.me,own=S.cfg.owner,isOwn=!!me&&me===own;
  $('#accHint').textContent=isOwn?'Trage hier die Google-Adressen eurer Familienmitglieder ein. Nur diese Adressen können sich anmelden.':'Diese Adressen können sich anmelden. Neue Personen schaltet '+(own||'die verwaltende Person')+' frei.';
  $('#accList').innerHTML=(S.cfg.emails||[]).map(e=>`<li><span class="t">${esc(e)}${e===own?' <span class="sub">(verwaltet die App)</span>':''}</span>${isOwn&&e!==own?`<button class="x" type="button" data-acc="${esc(e)}" aria-label="Zugang entfernen">×</button>`:''}</li>`).join('');
+ const showA=!!(S._denied&&isOwn);if(showA&&$('#rulesAlert').hidden){deniedShown=true;setTimeout(()=>scrollTo(0,0),0)}$('#rulesAlert').hidden=!showA;
  $('#accForm').hidden=!isOwn;$('#ownRules').hidden=!isOwn;if(isOwn)showRules(me);
 }
 
