@@ -1,0 +1,23 @@
+// Zugriffsregeln für Firestore. OWNER durch die Google-Adresse der verwaltenden Person ersetzen.
+// Einfacher: In der App anmelden, dann zeigt sie diese Regeln mit deiner Adresse fertig an.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function email() { return request.auth.token.email.lower(); }
+    function isOwner() { return signedIn() && email() == 'OWNER'; }
+    function isFamily() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/config/family)
+        && email() in get(/databases/$(database)/documents/config/family).data.emails;
+    }
+    match /config/family {
+      allow read: if isOwner() || isFamily();
+      allow write: if isOwner() && email() in request.resource.data.emails;
+    }
+    match /{col}/{id} {
+      allow read, write: if col in ['members', 'events', 'tasks', 'shopping', 'notes']
+        && (isOwner() || isFamily());
+    }
+  }
+}

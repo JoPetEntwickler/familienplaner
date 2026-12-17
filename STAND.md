@@ -1,0 +1,49 @@
+# Familienplaner: Projektstand
+
+Stand: 17. Dezember 2026
+
+## Was es schon gibt
+- Eine fertige erste Version der Familien-App (Web-App, auf Android-Handys getestet).
+- Funktionen: Wochenkalender mit wiederkehrenden Terminen, Aufgaben mit zuständiger Person,
+  Einkaufsliste, Pinnwand, Familienmitglieder mit eigener Farbe.
+- Sie liegt im Moment bei Claude: https://claude.ai/artifact/R7959oAxymBWWMRTcTQSNM
+  Die Daten werden dort im gemeinsamen Speicher von Claude abgelegt.
+
+## Entscheidungen
+- Die App soll künftig **nicht mehr bei Claude** laufen.
+- Speicher für die Familiendaten: **Firebase** (Google), Rechenzentrum in Europa.
+  - Grund: Das Handy läuft ohnehin über Google, Firebase ist kostenlos und die Anmeldung erfolgt mit den Google-Konten.
+  - Proton bleibt der Speicher für Dateien; Proton Drive ist für eine App-Datenbank nicht geeignet.
+- Die App selbst (der Code) soll auf **GitHub** liegen und über **GitHub Pages** als Webseite erreichbar sein.
+- Wunsch: **Jeden Schritt erklären.**
+
+## Fahrplan
+1. [x] **Du:** Firebase-Projekt anlegen, mit dem **privaten** Google-Konto (nicht dem dienstlichen).
+2. [x] **Du, mit Anleitung:**
+   - [x] 2a Datenbank (Firestore) angelegt, Standort **eur3 (Europa)**, Produktionsmodus
+         (im Menü unter „Datenbanken und Speicher“ → Firestore)
+   - [x] 2b Anmeldung mit Google eingeschaltet (Authentication)
+   - [x] 2c Web-App registriert (Firebase-Projekt-ID: `die-4-peters`)
+3. [ ] **Du:** kostenloses Konto auf github.com anlegen (mit privater E-Mail-Adresse). ← **hier geht es weiter**
+4. [x] **Claude:** App umgebaut: Firebase statt Claude, Google-Anmeldung, Zugangsliste
+       (wer sich zuerst anmeldet, wird Verwalter), Offline-Fähigkeit, App-Symbol für den Startbildschirm.
+       Getestet auf simuliertem Android-Handy (echte Google-Anmeldung noch nicht getestet).
+5. [ ] **Claude:** Code in dein GitHub-Repository legen und die Webseite freischalten.
+5b. [ ] **Du, mit Anleitung:** in Firebase die neue Webadresse erlauben
+       (Authentication → Einstellungen → Autorisierte Domains → `DEINNAME.github.io`).
+5c. [ ] **Du:** als Erste/r in der App anmelden → „Kein Zugang“ erscheint → dort die fertigen Regeln
+       kopieren → in Firebase unter Firestore → Regeln einfügen → Veröffentlichen → App neu laden.
+5d. [ ] **Du:** in der App unter „Familie“ die Google-Adressen der Familie freischalten.
+6. [ ] **Alle:** neuen Link auf den Handys öffnen und auf den Startbildschirm legen.
+7. [ ] **Danach:** die Version bei Claude löschen.
+
+## Dateien der App
+- `index.html`: die App selbst
+- `manifest.webmanifest`, `icon-192.png`, `icon-512.png`: damit sie als App auf den Startbildschirm passt
+- `firestore.rules`: die Zugriffsregeln (Vorlage)
+
+## Begriffe
+- **Repository:** Projektordner für Programmcode, der sich jede Änderung merkt.
+- **GitHub:** Webseite, auf der solche Projektordner online liegen.
+- **Firebase:** Google-Dienst für die Datenbank, also den gemeinsamen Speicher der App.
+- **Datenbank:** Speicher, in den alle gleichzeitig schreiben können und in dem Änderungen sofort bei allen erscheinen.
