@@ -36,7 +36,10 @@ Stand: 17. Dezember 2026 · **Die App läuft unabhängig von Claude:** https://j
 5c. [x] **Du:** als Erste/r in der App anmelden → „Kein Zugang“ erscheint → dort die fertigen Regeln
        kopieren → in Firebase unter Firestore → Regeln einfügen → Veröffentlichen → App neu laden.
 5d. [ ] **Du:** in der App unter „Familie“ die Google-Adressen der Familie freischalten. ← **hier geht es weiter**
-6. [ ] **Alle:** neuen Link auf den Handys öffnen und auf den Startbildschirm legen.
+6. [ ] **Alle:** App auf die Handys holen. **Wichtig, diese Reihenfolge:**
+       zuerst in **Chrome** öffnen und anmelden, dann Menü ⋮ → „Zum Startbildschirm hinzufügen“ → **„Installieren“**.
+       (Erste Anmeldung direkt im App-Symbol klappt auf Android nicht; die App zeigt dann eine Anleitung.)
+   - [x] eigenes Handy: angemeldet und installiert
 7. [ ] **Danach:** die Version bei Claude löschen.
 
 ## Version 2 (Kalender-Ausbau)
