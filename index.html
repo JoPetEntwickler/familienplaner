@@ -144,6 +144,16 @@ table.map{border-collapse:collapse;width:100%}table.map td{padding:6px 8px 6px 0
  <h2 id="gTitle">Einen Moment …</h2>
  <p id="gText">Der Familienplaner wird geladen.</p>
  <div class="grp"><button class="pri" type="button" id="gLogin" hidden>Mit Google anmelden</button><button type="button" id="gLogout" hidden>Abmelden</button></div>
+ <div class="help" id="gHint" hidden>
+  <h3>Anmeldung über das App-Symbol</h3>
+  <p>Wenn du die App über das Symbol auf dem Startbildschirm geöffnet hast, klappt die erste Anmeldung dort oft nicht. So geht es:</p>
+  <ol>
+   <li>Öffne die <b>Chrome-App</b> (nicht dieses Symbol).</li>
+   <li>Gib diese Adresse ein: <b id="gUrl"></b> <button type="button" class="lnk" id="gCopyUrl">Adresse kopieren</button></li>
+   <li>Tippe dort auf <b>„Mit Google anmelden“</b>.</li>
+   <li>Danach bist du auch hier im App-Symbol angemeldet. Schließe das Symbol und öffne es neu.</li>
+  </ol>
+ </div>
  <details class="rules" id="gSetup" hidden>
   <summary>Nur für die Person, die die App einrichtet</summary>
   <p>Wenn du die App gerade einrichtest: Kopiere diese Regeln und füge sie in Firebase unter <b>Firestore → Regeln</b> ein. Danach auf <b>Veröffentlichen</b> klicken und diese Seite neu laden. Deine Adresse ist darin schon als Verwalter eingetragen.</p>
@@ -392,10 +402,14 @@ function gate(mode,email,code){
   login:['Willkommen beim Familienplaner','Melde dich mit deinem Google-Konto an, um eure Termine, Aufgaben und Listen zu sehen.'],
   denied:['Kein Zugang',`Du bist als ${email} angemeldet. Diese Adresse ist noch nicht freigeschaltet. Bitte die Person, die den Familienplaner verwaltet, dich im Bereich „Familie“ freizuschalten.`],
   error:['Verbindung fehlgeschlagen','Bitte prüfe deine Internetverbindung und lade die Seite neu.'+(code?' (Fehler: '+code+')':'')],
-  offline:['Die App konnte nicht geladen werden','Bitte prüfe deine Internetverbindung und lade die Seite neu.']
+  offline:['Die App konnte nicht geladen werden','Bitte prüfe deine Internetverbindung und lade die Seite neu.'],
+  popup:['Das Anmeldefenster wurde blockiert','Dein Browser hat das Google-Anmeldefenster nicht geöffnet. Erlaube Pop-ups für diese Seite oder melde dich wie unten beschrieben in Chrome an.']
  }[mode];
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ $('#gHint').hidden=!((mode==='login'&&standalone)||mode==='popup'||(mode==='error'&&standalone));
+ $('#gUrl').textContent=location.origin+location.pathname;
  $('#gTitle').textContent=T[0];$('#gText').textContent=T[1];
- $('#gLogin').hidden=!(mode==='login'||mode==='error');
+ $('#gLogin').hidden=!(mode==='login'||mode==='error'||mode==='popup');
  $('#gLogout').hidden=!(email&&mode!=='wait');
  $('#gSetup').hidden=mode!=='denied';
  if(mode==='denied')showRules(email);
@@ -406,6 +420,7 @@ const fail=e=>{console.warn(e);
   if(!(store&&S.cfg.owner&&store.me===S.cfg.owner))setTimeout(()=>{if(store&&store.me!==S.cfg.owner)toast('Keine Berechtigung. Bitte die verwaltende Person, die Schutzregeln zu erneuern.')},2500);
  }else toast('Da hat etwas nicht geklappt. Bitte Internetverbindung prüfen.')};
 window.FP={start,stop,gate,fail};
+$('#gCopyUrl').addEventListener('click',()=>{navigator.clipboard.writeText($('#gUrl').textContent).then(()=>toast('Adresse kopiert'),()=>toast('Kopieren ging nicht. Bitte abtippen.'))});
 $$('[data-copyrules]').forEach(b=>b.addEventListener('click',()=>{const t=b.parentElement.querySelector('[data-rules]')||$('[data-rules]');navigator.clipboard.writeText(t.textContent).then(()=>toast('Regeln kopiert'),()=>toast('Kopieren ging nicht. Bitte den Text markieren und kopieren.'))}));
 
 function put(c,id,v){if(!store){toast('Bitte zuerst anmelden.');return Promise.reject()}return Promise.resolve().then(()=>store.set(c,id,v)).catch(e=>{fail(e);throw e})}
@@ -688,7 +703,7 @@ try{
  $('#gLogin').addEventListener('click',async()=>{
   try{await U.signInWithPopup(auth,provider)}
   catch(e){const c=e.code||'';
-   if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')U.signInWithRedirect(auth,provider);
+   if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')FP.gate('popup');
    else if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request')FP.gate('error',null,c)}
  });
  const out=()=>U.signOut(auth);
