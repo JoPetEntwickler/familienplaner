@@ -6,8 +6,8 @@ Stand: 17. Dezember 2026 · **Die App läuft unabhängig von Claude:** https://j
 - Eine fertige erste Version der Familien-App (Web-App, auf Android-Handys getestet).
 - Funktionen: Wochenkalender mit wiederkehrenden Terminen, Aufgaben mit zuständiger Person,
   Einkaufsliste, Pinnwand, Familienmitglieder mit eigener Farbe.
-- Sie liegt im Moment bei Claude: https://claude.ai/artifact/R7959oAxymBWWMRTcTQSNM
-  Die Daten werden dort im gemeinsamen Speicher von Claude abgelegt.
+- Die App läuft auf GitHub Pages, die Daten liegen in Firebase (Europa).
+  Die frühere Version bei Claude ist gelöscht.
 
 ## Entscheidungen
 - Die App soll künftig **nicht mehr bei Claude** laufen.
@@ -40,7 +40,7 @@ Stand: 17. Dezember 2026 · **Die App läuft unabhängig von Claude:** https://j
        zuerst in **Chrome** öffnen und anmelden, dann Menü ⋮ → „Zum Startbildschirm hinzufügen“ → **„Installieren“**.
        (Erste Anmeldung direkt im App-Symbol klappt auf Android nicht; die App zeigt dann eine Anleitung.)
    - [x] eigenes Handy: angemeldet und installiert
-7. [ ] **Danach:** die Version bei Claude löschen.
+7. [x] Alte Version bei Claude gelöscht (sie enthielt keine Daten).
 
 ## Version 2 (Kalender-Ausbau)
 - [x] Mehrere Personen pro Termin (Farbstreifen je Person)
