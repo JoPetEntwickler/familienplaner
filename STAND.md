@@ -49,17 +49,7 @@ Stand: 17. Dezember 2026 · **Die App läuft unabhängig von Claude:** https://j
 - [x] Fotos (verkleinert in der Datenbank) und Links (z. B. Proton Drive), Notiz, Ort
 - [x] Import von .ics-Dateien mit Vorschau, Zuordnung der Labels zu Terminarten, Import wieder löschbar
 - [x] **Du:** Schutzregeln in Firebase erneuert
-- [ ] **Du, mit Anleitung:** TimeTree exportieren und importieren ← **hier geht es weiter**
-  - TimeTree wird nur auf den Handys genutzt; Export läuft einmalig auf dem **Windows-PC**.
-  - Offene Frage: Hat das TimeTree-Konto eine **E-Mail-Adresse mit Passwort**? (TimeTree → Einstellungen → Konto)
-    Falls nur Google/Apple-Anmeldung: dort zuerst E-Mail und Passwort hinzufügen.
-  - Teil 1: Python 3.13 aus dem Microsoft Store installieren
-  - Teil 2: Eingabeaufforderung (`cmd`) öffnen, `python --version` prüfen, dann
-    `python -m pip install timetree-exporter`
-  - Teil 3: `python -m timetree_exporter -o "%USERPROFILE%\Downloads\timetree.ics"`
-    (E-Mail eingeben, Passwort blind tippen, Kalendernummer wählen; Passwort nie in den Chat)
-  - Teil 4: App → Familie → Termine importieren → Datei wählen → Labels zuordnen → importieren
-    (bei Problemen: „Import löschen“)
+- [x] TimeTree exportiert (Windows-PC, „TimeTree Exporter“) und in die App importiert
 
 ## Version 3 (Design)
 - [x] Design „ruhig & modern“: Weiß und Dunkelblau, Schrift Plus Jakarta Sans, Dunkelmodus in Nachtblau
