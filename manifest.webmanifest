@@ -1,15 +1,16 @@
 {
-  "name": "Familienplaner",
-  "short_name": "Familie",
-  "description": "Termine, Aufgaben, Einkaufsliste und Pinnwand für die ganze Familie.",
+  "name": "4Peters",
+  "short_name": "4Peters",
+  "description": "Kalender, Aufgaben, Einkaufsliste und Pinnwand der Familie Peters.",
   "lang": "de",
-  "start_url": "./#woche",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#ffc93c",
+  "theme_color": "#ffffff",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "icon-4p-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-4p-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-4p-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

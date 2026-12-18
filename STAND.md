@@ -61,9 +61,16 @@ Stand: 17. Dezember 2026 · **Die App läuft unabhängig von Claude:** https://j
   - Teil 4: App → Familie → Termine importieren → Datei wählen → Labels zuordnen → importieren
     (bei Problemen: „Import löschen“)
 
+## Version 3 (Design)
+- [x] Design „ruhig & modern“: Weiß und Dunkelblau, Schrift Plus Jakarta Sans, Dunkelmodus in Nachtblau
+- [x] Kalender mit Umschalter Woche | Monat (Monat: Tag antippen → Termine darunter)
+- [x] App heißt „4Peters“, neues Symbol (Variante B: weißes „4P“ auf Nachtblau)
+- Hinweis: Installierte Apps übernehmen neuen Namen und Symbol oft erst nach bis zu einem Tag.
+  Sonst: Symbol entfernen und neu installieren (Anmeldung bleibt erhalten).
+
 ## Dateien der App
 - `index.html`: die App selbst
-- `manifest.webmanifest`, `icon-192.png`, `icon-512.png`: damit sie als App auf den Startbildschirm passt
+- `manifest.webmanifest`, `icon-4p-192.png`, `icon-4p-512.png`: damit sie als App auf den Startbildschirm passt
 - `firestore.rules`: die Zugriffsregeln (Vorlage)
 
 ## Begriffe
