@@ -73,7 +73,7 @@ ul.list li .t:empty{flex:1 1 0;min-width:0}
 #tkList li,#tkDone li{flex-wrap:nowrap}#tkList li .t,#tkDone li .t{flex:1 1 auto;min-width:0}
 ul.list li.done .t{text-decoration:line-through;color:var(--mute)}
 .chk{width:28px;height:28px;accent-color:var(--red);min-height:0;margin:8px}
-.due{font-size:14px;color:var(--mute);font-weight:700}.due.rep{display:block;font-size:13px}.due.late{color:var(--warn)}
+.due{font-size:14px;color:var(--mute);font-weight:700}.tmeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:3px;font-weight:600}.tmeta .tag{font-size:13px}.due.late{color:var(--warn)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .chips button{border-width:2px;border-color:var(--line);font-size:15px}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -235,7 +235,7 @@ table.map{border-collapse:collapse;width:100%}table.map td{padding:6px 8px 6px 0
  <div class="bar"><h2>Aufgaben</h2></div>
  <form class="box" id="tkForm">
   <label class="f wide">Aufgabe<input id="tkTitle" placeholder="z. B. Müll rausbringen" autocomplete="off"></label>
-  <label class="f">Wer macht's?<select id="tkWho" class="whoSel"></select></label>
+  <div class="f wide"><span><b>Wer macht's?</b> <span class="sub">(nichts gewählt = ganze Familie)</span></span><div class="pick" id="tkWho"></div></div>
   <label class="f">Bis wann?<input type="date" id="tkDue"></label>
   <label class="f">Wiederholen<select id="tkRep"><option value="">nicht</option><option value="daily">täglich</option><option value="weekly">wöchentlich</option><option value="biweekly">alle 2 Wochen</option><option value="monthly">monatlich</option><option value="yearly">jährlich</option></select></label>
   <button class="pri" type="submit">Hinzufügen</button>
@@ -518,7 +518,7 @@ function nextDue(t){const today=ymd(new Date()),day=parse(t.anchor||t.due||today
   else{const y=d.getFullYear()+(t.repeat==='yearly'?1:0),m=d.getMonth()+(t.repeat==='monthly'?1:0),last=new Date(y,m+1,0).getDate();return ymd(new Date(y,m,Math.min(day,last)))}
   return ymd(d)};
  let n=step(t.due||today);for(let i=0;n<today&&i<5000;i++)n=step(n);return n}
-const taskLi=t=>`<li class="${t.done?'done':''}"><input type="checkbox" class="chk" data-tog="tasks:${esc(t.id)}" ${t.done?'checked':''} aria-label="Erledigt: ${esc(t.title)}"><span class="t">${esc(t.title)}${t.repeat&&TREP[t.repeat]?`<span class="due rep">🔁 ${TREP[t.repeat]}</span>`:''}</span>${tag(t.who)}${dueTxt(t)}<button class="x" type="button" data-del="tasks:${esc(t.id)}" aria-label="Aufgabe löschen">×</button></li>`;
+const taskLi=t=>`<li class="${t.done?'done':''}"><input type="checkbox" class="chk" data-tog="tasks:${esc(t.id)}" ${t.done?'checked':''} aria-label="Erledigt: ${esc(t.title)}"><span class="t">${esc(t.title)}<span class="tmeta">${whos(t).length?whos(t).map(tag).join(''):tag('all')}${dueTxt(t)}${t.repeat&&TREP[t.repeat]?`<span class="due">🔁 ${TREP[t.repeat]}</span>`:''}</span></span><button class="x" type="button" data-del="tasks:${esc(t.id)}" aria-label="Aufgabe löschen">×</button></li>`;
 const byDue=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||byCreated(a,b);
 function evChip(e,s){
  const ws=whos(e).filter(mem),t=typ(e.type),cols=ws.length?ws.map(col):['var(--mute)'];
@@ -557,7 +557,9 @@ function render(){
  /* Aufgaben */
  if(tf!=='all'&&!mem(tf))tf='all';
  $('#tkFilter').innerHTML=[['all','Alle'],...ms.map(m=>[m.id,m.name])].map(([id,n])=>`<button type="button" data-tf="${esc(id)}" aria-pressed="${tf===id}">${esc(n)}</button>`).join('');
- const fil=t=>tf==='all'||t.who===tf||t.who==='all';
+ const fil=t=>tf==='all'||!whos(t).length||whos(t).includes(tf);
+ const tkSel=$$('#tkWho input:checked').map(i=>i.value);
+ $('#tkWho').innerHTML=ms.map(m=>`<label style="--c:${col(m.id)}"><input type="checkbox" value="${esc(m.id)}"${tkSel.includes(m.id)?' checked':''}>${esc(m.name)}</label>`).join('')||'<span class="sub">Noch keine Personen angelegt (Bereich „Familie“).</span>';
  const o=open.filter(fil),dn_=S.tasks.filter(t=>t.done&&fil(t)).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
  $('#tkList').innerHTML=o.map(taskLi).join('')||'<li class="none">Keine offenen Aufgaben.</li>';
  $('#tkDone').innerHTML=dn_.slice(0,40).map(taskLi).join('')+(dn_.length>40?'<li class="none">Ältere erledigte Aufgaben sind ausgeblendet.</li>':'');
@@ -780,7 +782,7 @@ const pickCol=(nm,c)=>{const r=$$(`input[name=${nm}]`).find(x=>x.value===c)||$(`
 const on=(id,fn)=>$(id).addEventListener('submit',e=>{e.preventDefault();fn()});
 on('#tkForm',()=>{const t=$('#tkTitle').value.trim();if(!t)return $('#tkTitle').focus();const id=uid();
  const rep=$('#tkRep').value,due=$('#tkDue').value||(rep?ymd(new Date()):'');
- put('tasks',id,{id,title:t,who:$('#tkWho').value,due,done:false,by:store?.me||'',created:Date.now(),...(rep?{repeat:rep,anchor:due}:{})}).catch(()=>{});$('#tkTitle').value='';$('#tkDue').value='';$('#tkRep').value='';$('#tkTitle').focus()});
+ put('tasks',id,{id,title:t,whos:$$('#tkWho input:checked').map(i=>i.value),due,done:false,by:store?.me||'',created:Date.now(),...(rep?{repeat:rep,anchor:due}:{})}).catch(()=>{});$('#tkTitle').value='';$('#tkDue').value='';$('#tkRep').value='';$$('#tkWho input').forEach(i=>i.checked=false);$('#tkTitle').focus()});
 on('#shForm',()=>{const n=$('#shName').value.trim();if(!n)return;const id=uid();put('shopping',id,{id,name:n,done:false,by:store?.me||'',created:Date.now()}).catch(()=>{});$('#shName').value='';$('#shName').focus()});
 on('#ntForm',()=>{const t=$('#ntText').value.trim();if(!t)return $('#ntText').focus();const id=uid();put('notes',id,{id,text:t,who:$('#ntWho').value,created:Date.now()}).catch(()=>{});$('#ntText').value=''});
 function editMode(p,item){$('#'+p+'Edit').value=item?item.id:'';$('#'+p+'Name').value=item?item.name:'';$('#'+p+'Save').textContent=item?'Speichern':'Hinzufügen';$('#'+p+'Cancel').hidden=!item;if(item){pickCol(p==='mb'?'mc':'tc',item.color);$('#'+p+'Name').focus()}}
@@ -812,7 +814,7 @@ document.addEventListener('change',e=>{const t=e.target.dataset?.tog;if(!t)retur
  const on=e.target.checked,v={...it,done:on,doneAt:Date.now(),doneBy:on?(store?.me||''):''};
  if(c==='tasks'&&it.repeat){
   if(on&&!it.nextId){const nid=uid(),due=nextDue(it);v.nextId=nid;
-   put('tasks',nid,{id:nid,title:it.title,who:it.who||'',due,done:false,by:it.by||store?.me||'',repeat:it.repeat,anchor:it.anchor||it.due||due,next:true,created:Date.now()}).catch(()=>{});
+   put('tasks',nid,{id:nid,title:it.title,whos:whos(it),due,done:false,by:it.by||store?.me||'',repeat:it.repeat,anchor:it.anchor||it.due||due,next:true,created:Date.now()}).catch(()=>{});
    toast('Erledigt. Nächstes Mal: '+fmtS(due))}
   else if(!on&&it.nextId){const n=S.tasks.find(x=>x.id===it.nextId);if(n&&!n.done)del('tasks',n.id);delete v.nextId}
  }

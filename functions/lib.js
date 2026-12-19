@@ -61,11 +61,10 @@ function emailsForWhos(whos, members, family) {
   if (!whos || !whos.length) return [...family];
   return whos.map(id => members.find(m => m.id === id)?.email).filter(Boolean);
 }
-// Für wen ist eine Aufgabe? 'all' oder leer = ganze Familie.
+// Für wen ist eine Aufgabe? Niemand gewählt (oder alt: 'all') = ganze Familie.
+const taskWhos = t => Array.isArray(t.whos) ? t.whos : (t.who && t.who !== 'all' ? [t.who] : []);
 function emailsForTask(t, members, family) {
-  if (!t.who || t.who === 'all') return [...family];
-  const m = members.find(x => x.id === t.who);
-  return m?.email ? [m.email] : [];
+  return emailsForWhos(taskWhos(t), members, family);
 }
 const memberOf = (email, members) => members.find(m => m.email && m.email === email);
 const nameOf = (email, members) => memberOf(email, members)?.name || '';
@@ -85,7 +84,7 @@ function morningText({ day, events, tasks, shopping, members, email }) {
     });
     if (todays.length > 8) lines.push('· und ' + (todays.length - 8) + ' weitere');
   } else lines.push('📅 Heute keine Termine.');
-  const mineT = tasks.filter(t => !t.done && !(t.repeat && t.due && t.due > day) && (!t.who || t.who === 'all' || (me && t.who === me.id)))
+  const mineT = tasks.filter(t => !t.done && !(t.repeat && t.due && t.due > day) && (!taskWhos(t).length || (me && taskWhos(t).includes(me.id))))
     .sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
   if (mineT.length) {
     lines.push('✅ Offene Aufgaben (' + mineT.length + '):');
@@ -98,4 +97,4 @@ function morningText({ day, events, tasks, shopping, members, email }) {
   return { title: 'Peters Morgenlage', body: greet + '\n' + lines.join('\n') };
 }
 
-module.exports = { pad, ymd, parse, addDays, hm, endOf, occurs, startsOn, hasRem, remindersFor, reminderText, emailsForWhos, emailsForTask, memberOf, nameOf, morningText, remLabel };
+module.exports = { taskWhos, pad, ymd, parse, addDays, hm, endOf, occurs, startsOn, hasRem, remindersFor, reminderText, emailsForWhos, emailsForTask, memberOf, nameOf, morningText, remLabel };

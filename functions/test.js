@@ -42,6 +42,8 @@ t('Empfänger: gewählte Personen mit Adresse', () => assert.deepStrictEqual(L.e
 t('Empfänger: niemand gewählt = ganze Familie', () => assert.deepStrictEqual(L.emailsForWhos([], members, fam), fam));
 t('Aufgabe für Andrea → nur Andrea', () => assert.deepStrictEqual(L.emailsForTask({ who: 'm1' }, members, fam), ['andrea@x.de']));
 t('Aufgabe für Alle → Familie', () => assert.deepStrictEqual(L.emailsForTask({ who: 'all' }, members, fam), fam));
+t('Aufgabe für Andrea und Johannes → beide', () => assert.deepStrictEqual(L.emailsForTask({ whos: ['m1', 'm2'] }, members, fam), ['andrea@x.de', 'jo@x.de']));
+t('Aufgabe für niemand gewählt → Familie', () => assert.deepStrictEqual(L.emailsForTask({ whos: [] }, members, fam), fam));
 t('Erinnerungstext', () => {
   const x = L.reminderText({ title: 'Zahnarzt', time: '09:00', rem: 15, location: 'Praxis', whos: ['m2'] }, '2026-12-21', members);
   assert.strictEqual(x.title, '⏰ Zahnarzt in 15 Minuten'); assert.strictEqual(x.body, '09:00 Uhr · Praxis · Für: Johannes');
@@ -55,7 +57,7 @@ t('Peters Morgenlage', () => {
       { title: 'Skiurlaub', date: '2026-12-19', end: '2026-12-23' },
       { title: 'Morgen', date: '2026-12-22', time: '10:00' },
     ],
-    tasks: [{ title: 'Müll', who: 'm2', due: '2026-12-20' }, { title: 'Andreas Sache', who: 'm1' }, { title: 'Für alle', who: 'all', due: '2026-12-21' }, { title: 'Bad putzen', who: 'm2', repeat: 'weekly', due: '2026-12-27' }],
+    tasks: [{ title: 'Müll', who: 'm2', due: '2026-12-20' }, { title: 'Andreas Sache', who: 'm1' }, { title: 'Gemeinsam', whos: ['m1', 'm2'] }, { title: 'Für alle', who: 'all', due: '2026-12-21' }, { title: 'Bad putzen', who: 'm2', repeat: 'weekly', due: '2026-12-27' }],
     shopping: [{ name: 'Milch' }, { name: 'Brot', done: true }],
   });
   console.log(m.title + '\n' + m.body.replace(/^/gm, '      '));
@@ -63,7 +65,7 @@ t('Peters Morgenlage', () => {
   assert.ok(m.body.startsWith('Guten Morgen, Johannes!'));
   assert.ok(m.body.indexOf('09:00 Zahnarzt') < m.body.indexOf('14:00 Spätdienst') && m.body.includes('ganztags Skiurlaub') && !m.body.includes('Morgen\n'));
   assert.ok(m.body.includes('• 09:00 Zahnarzt (Johannes)'));
-  assert.ok(m.body.includes('Müll (überfällig)') && m.body.includes('Für alle (heute)') && !m.body.includes('Andreas Sache') && !m.body.includes('Bad putzen'));
+  assert.ok(m.body.includes('Müll (überfällig)') && m.body.includes('Für alle (heute)') && !m.body.includes('Andreas Sache') && !m.body.includes('Bad putzen') && m.body.includes('Gemeinsam'));
   assert.ok(m.body.includes('🛒 1 Sache'));
 });
 console.log(n + ' Tests bestanden');

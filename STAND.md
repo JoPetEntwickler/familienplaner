@@ -81,6 +81,7 @@ dazu automatische Reaktion auf neue Aufgaben, Einkäufe und geänderte Termine.
 ## Version 5 (Aufgaben)
 - [x] Wiederkehrende Aufgaben (täglich, wöchentlich, alle 2 Wochen, monatlich, jährlich): beim Abhaken entsteht automatisch die nächste Runde; Haken wieder weg = nächste Runde wird gelöscht
 - [x] Aufgabenliste: ✕ steht wieder in derselben Zeile
+- [x] Aufgaben mehreren Personen zuweisen (antippen wie bei Terminen; niemand gewählt = ganze Familie). Personen, Datum und 🔁 stehen unter dem Titel.
 
 ## Dateien der App
 - `index.html`: die App selbst
