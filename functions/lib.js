@@ -85,7 +85,7 @@ function morningText({ day, events, tasks, shopping, members, email }) {
     });
     if (todays.length > 8) lines.push('· und ' + (todays.length - 8) + ' weitere');
   } else lines.push('📅 Heute keine Termine.');
-  const mineT = tasks.filter(t => !t.done && (!t.who || t.who === 'all' || (me && t.who === me.id)))
+  const mineT = tasks.filter(t => !t.done && !(t.repeat && t.due && t.due > day) && (!t.who || t.who === 'all' || (me && t.who === me.id)))
     .sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
   if (mineT.length) {
     lines.push('✅ Offene Aufgaben (' + mineT.length + '):');

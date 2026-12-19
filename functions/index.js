@@ -145,6 +145,7 @@ exports.aufgabeGeaendert = onDocumentWritten('tasks/{id}', async ev => {
   const by = (after.by || '').toLowerCase();
 
   if (!before) { // neue Aufgabe → nur an die Person(en), die sie betrifft
+    if (after.next) return; // automatisch angelegte nächste Runde einer wiederkehrenden Aufgabe
     const who = L.nameOf(by, ms);
     await notify(L.emailsForTask(after, ms, fam).filter(e => e !== by), {
       title: '✅ Neue Aufgabe für dich',

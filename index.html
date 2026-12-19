@@ -70,9 +70,10 @@ ul.list{list-style:none;margin:0;padding:0}
 ul.list li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 ul.list li .t{flex:1 1 160px;font-weight:700;overflow-wrap:anywhere}
 ul.list li .t:empty{flex:1 1 0;min-width:0}
+#tkList li,#tkDone li{flex-wrap:nowrap}#tkList li .t,#tkDone li .t{flex:1 1 auto;min-width:0}
 ul.list li.done .t{text-decoration:line-through;color:var(--mute)}
 .chk{width:28px;height:28px;accent-color:var(--red);min-height:0;margin:8px}
-.due{font-size:14px;color:var(--mute);font-weight:700}.due.late{color:var(--warn)}
+.due{font-size:14px;color:var(--mute);font-weight:700}.due.rep{display:block;font-size:13px}.due.late{color:var(--warn)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .chips button{border-width:2px;border-color:var(--line);font-size:15px}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -236,6 +237,7 @@ table.map{border-collapse:collapse;width:100%}table.map td{padding:6px 8px 6px 0
   <label class="f wide">Aufgabe<input id="tkTitle" placeholder="z. B. Müll rausbringen" autocomplete="off"></label>
   <label class="f">Wer macht's?<select id="tkWho" class="whoSel"></select></label>
   <label class="f">Bis wann?<input type="date" id="tkDue"></label>
+  <label class="f">Wiederholen<select id="tkRep"><option value="">nicht</option><option value="daily">täglich</option><option value="weekly">wöchentlich</option><option value="biweekly">alle 2 Wochen</option><option value="monthly">monatlich</option><option value="yearly">jährlich</option></select></label>
   <button class="pri" type="submit">Hinzufügen</button>
  </form>
  <div class="chips" id="tkFilter"></div>
@@ -508,7 +510,15 @@ $('#undo').addEventListener('click',()=>{undoList.forEach(([c,it])=>put(c,it.id,
 /* ---------- Ansichten ---------- */
 const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'woche'};
 const dueTxt=t=>{if(!t.due)return'';const today=ymd(new Date());const late=!t.done&&t.due<today;return`<span class="due${late?' late':''}">${t.due===today?'heute':(late?'überfällig, ':'bis ')+fmtS(t.due)}</span>`};
-const taskLi=t=>`<li class="${t.done?'done':''}"><input type="checkbox" class="chk" data-tog="tasks:${esc(t.id)}" ${t.done?'checked':''} aria-label="Erledigt: ${esc(t.title)}"><span class="t">${esc(t.title)}</span>${tag(t.who)}${dueTxt(t)}<button class="x" type="button" data-del="tasks:${esc(t.id)}" aria-label="Aufgabe löschen">×</button></li>`;
+const TREP={daily:'täglich',weekly:'wöchentlich',biweekly:'alle 2 Wochen',monthly:'monatlich',yearly:'jährlich'};
+/* nächstes Fälligkeitsdatum einer wiederkehrenden Aufgabe (nie in der Vergangenheit) */
+function nextDue(t){const today=ymd(new Date()),day=parse(t.anchor||t.due||today).getDate();
+ const step=s=>{const d=parse(s);
+  if(t.repeat==='daily')d.setDate(d.getDate()+1);else if(t.repeat==='weekly')d.setDate(d.getDate()+7);else if(t.repeat==='biweekly')d.setDate(d.getDate()+14);
+  else{const y=d.getFullYear()+(t.repeat==='yearly'?1:0),m=d.getMonth()+(t.repeat==='monthly'?1:0),last=new Date(y,m+1,0).getDate();return ymd(new Date(y,m,Math.min(day,last)))}
+  return ymd(d)};
+ let n=step(t.due||today);for(let i=0;n<today&&i<5000;i++)n=step(n);return n}
+const taskLi=t=>`<li class="${t.done?'done':''}"><input type="checkbox" class="chk" data-tog="tasks:${esc(t.id)}" ${t.done?'checked':''} aria-label="Erledigt: ${esc(t.title)}"><span class="t">${esc(t.title)}${t.repeat&&TREP[t.repeat]?`<span class="due rep">🔁 ${TREP[t.repeat]}</span>`:''}</span>${tag(t.who)}${dueTxt(t)}<button class="x" type="button" data-del="tasks:${esc(t.id)}" aria-label="Aufgabe löschen">×</button></li>`;
 const byDue=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||byCreated(a,b);
 function evChip(e,s){
  const ws=whos(e).filter(mem),t=typ(e.type),cols=ws.length?ws.map(col):['var(--mute)'];
@@ -550,7 +560,7 @@ function render(){
  const fil=t=>tf==='all'||t.who===tf||t.who==='all';
  const o=open.filter(fil),dn_=S.tasks.filter(t=>t.done&&fil(t)).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
  $('#tkList').innerHTML=o.map(taskLi).join('')||'<li class="none">Keine offenen Aufgaben.</li>';
- $('#tkDone').innerHTML=dn_.map(taskLi).join('');
+ $('#tkDone').innerHTML=dn_.slice(0,40).map(taskLi).join('')+(dn_.length>40?'<li class="none">Ältere erledigte Aufgaben sind ausgeblendet.</li>':'');
  $('#tkDoneSum').textContent='Erledigt ('+dn_.length+')';$('#tkDoneBox').hidden=!dn_.length;
 
  /* Einkauf */
@@ -769,7 +779,8 @@ swatches('#mbSw','mc');swatches('#tpSw','tc');
 const pickCol=(nm,c)=>{const r=$$(`input[name=${nm}]`).find(x=>x.value===c)||$(`input[name=${nm}]`);r.checked=true};
 const on=(id,fn)=>$(id).addEventListener('submit',e=>{e.preventDefault();fn()});
 on('#tkForm',()=>{const t=$('#tkTitle').value.trim();if(!t)return $('#tkTitle').focus();const id=uid();
- put('tasks',id,{id,title:t,who:$('#tkWho').value,due:$('#tkDue').value,done:false,by:store?.me||'',created:Date.now()}).catch(()=>{});$('#tkTitle').value='';$('#tkDue').value='';$('#tkTitle').focus()});
+ const rep=$('#tkRep').value,due=$('#tkDue').value||(rep?ymd(new Date()):'');
+ put('tasks',id,{id,title:t,who:$('#tkWho').value,due,done:false,by:store?.me||'',created:Date.now(),...(rep?{repeat:rep,anchor:due}:{})}).catch(()=>{});$('#tkTitle').value='';$('#tkDue').value='';$('#tkRep').value='';$('#tkTitle').focus()});
 on('#shForm',()=>{const n=$('#shName').value.trim();if(!n)return;const id=uid();put('shopping',id,{id,name:n,done:false,by:store?.me||'',created:Date.now()}).catch(()=>{});$('#shName').value='';$('#shName').focus()});
 on('#ntForm',()=>{const t=$('#ntText').value.trim();if(!t)return $('#ntText').focus();const id=uid();put('notes',id,{id,text:t,who:$('#ntWho').value,created:Date.now()}).catch(()=>{});$('#ntText').value=''});
 function editMode(p,item){$('#'+p+'Edit').value=item?item.id:'';$('#'+p+'Name').value=item?item.name:'';$('#'+p+'Save').textContent=item?'Speichern':'Hinzufügen';$('#'+p+'Cancel').hidden=!item;if(item){pickCol(p==='mb'?'mc':'tc',item.color);$('#'+p+'Name').focus()}}
@@ -797,7 +808,15 @@ document.addEventListener('click',async e=>{
  else if(b.dataset.md){const s=b.dataset.md,d=parse(s),n=new Date();mo=(d.getFullYear()-n.getFullYear())*12+d.getMonth()-n.getMonth();selDay=s;render()}
  else if(b.dataset.tf){tf=b.dataset.tf;render()}
 });
-document.addEventListener('change',e=>{const t=e.target.dataset?.tog;if(!t)return;const[c,id]=t.split(':');const it=S[c]?.find(x=>x.id===id);if(it)put(c,id,{...it,done:e.target.checked,doneAt:Date.now(),doneBy:e.target.checked?(store?.me||''):''}).catch(()=>{})});
+document.addEventListener('change',e=>{const t=e.target.dataset?.tog;if(!t)return;const[c,id]=t.split(':');const it=S[c]?.find(x=>x.id===id);if(!it)return;
+ const on=e.target.checked,v={...it,done:on,doneAt:Date.now(),doneBy:on?(store?.me||''):''};
+ if(c==='tasks'&&it.repeat){
+  if(on&&!it.nextId){const nid=uid(),due=nextDue(it);v.nextId=nid;
+   put('tasks',nid,{id:nid,title:it.title,who:it.who||'',due,done:false,by:it.by||store?.me||'',repeat:it.repeat,anchor:it.anchor||it.due||due,next:true,created:Date.now()}).catch(()=>{});
+   toast('Erledigt. Nächstes Mal: '+fmtS(due))}
+  else if(!on&&it.nextId){const n=S.tasks.find(x=>x.id===it.nextId);if(n&&!n.done)del('tasks',n.id);delete v.nextId}
+ }
+ put(c,id,v).catch(()=>{})});
 addEventListener('hashchange',()=>{closeModals();render()});
 setInterval(render,60000);
 render();
