@@ -62,29 +62,33 @@ Stand: 17. Dezember 2026 · **Die App läuft unabhängig von Claude:** https://j
       Punkte für eintägige Termine darüber. Balken laufen über das Wochenende in die nächste Zeile weiter.
 
 ## Version 4 (Benachrichtigungen): ← **hier geht es weiter**
-Gewünscht:
-- [ ] Morgens eine Übersicht der Termine des Tages an alle
-- [ ] Persönliche Erinnerung vor einem Termin, nur an die Personen, für die der Termin ist
-- [ ] Push-Nachricht bei neuen Aufgaben und Einträgen auf der Einkaufsliste
+Entschieden: **Variante A** (Firebase-Helfer, Tarif „Blaze“). Gebaut und in GitHub gespeichert:
+- [x] **Peters Morgenlage**: jede Person wählt ihre Uhrzeit; enthält Termine des Tages, eigene offene Aufgaben, Anzahl Einkäufe
+- [x] **Termin-Erinnerung** (im Termin unter „Erinnerung“): nur an die gewählten Personen (niemand gewählt = ganze Familie)
+- [x] **Einkauf**: jede Person schaltet für sich ein/aus
+- [x] **Aufgaben**: neue Aufgabe → nur die betroffene Person; erledigt → betroffene Person und wer sie eingetragen hat
+- [x] Einstellungen in der App unter „Familie → Benachrichtigungen“ (mit Test-Nachricht)
 
-**Offene Fragen an dich (vor dem Bauen beantworten):**
-1. **A oder B?** Für Benachrichtigungen braucht es einen Helfer im Internet, der zur richtigen Zeit Nachrichten verschickt.
-   - **A) Firebase-Helfer (Cloud Functions):** pünktlich auf die Minute, neue Einträge sofort.
-     Braucht den Google-Tarif „Blaze“ mit Kreditkarte; bei einer Familie praktisch 0 €, mit Ausgabenlimit. (Empfehlung)
-   - **B) GitHub-Helfer (GitHub Actions):** kostenlos ohne Kreditkarte, aber 5–30 Minuten Verspätung.
-2. **Uhrzeit** der Morgen-Übersicht: feste Uhrzeit (z. B. 6:30 / 7:00) oder jede Person wählt selbst?
-3. **Einkauf/Aufgaben:** alle benachrichtigen oder für jede Person ein-/ausschaltbar?
+Noch zu tun:
+1. [ ] **Du (Handy geht):** Firebase auf Tarif „Blaze“ umstellen, Budget-Warnung bei 1 € einrichten.
+2. [ ] **Du (am Windows-PC):** Helfer zu Google hochladen (Anleitung von Claude; Befehl `firebase deploy --only functions`).
+3. [ ] **Alle:** in der App unter „Familie → Benachrichtigungen“: „Das bin ich“ wählen, „Auf diesem Handy einschalten“,
+       Morgenlage-Uhrzeit und Einkauf einstellen, „Test-Nachricht“ ausprobieren.
 
-Geplant (technisch): Jede Person in „Familie“ bekommt ihre Google-Adresse zugeordnet, damit persönliche
-Erinnerungen nur bei ihr ankommen. Jedes Handy meldet sich einmal für Benachrichtigungen an.
+Technik: Helfer liegt im Ordner `functions/` (Region europe-west1, Belgien). Eine Prüfung pro Minute,
+dazu automatische Reaktion auf neue Aufgaben, Einkäufe und geänderte Termine.
 
 ## Dateien der App
 - `index.html`: die App selbst
 - `manifest.webmanifest`, `icon-4p-192.png`, `icon-4p-512.png`: damit sie als App auf den Startbildschirm passt
 - `firestore.rules`: die Zugriffsregeln (Vorlage)
+- `firebase-messaging-sw.js`: empfängt Benachrichtigungen, auch wenn die App geschlossen ist
+- `functions/`: der Helfer bei Google, der die Benachrichtigungen verschickt
+- `firebase.json`, `.firebaserc`: sagen dem Hochlade-Werkzeug, wohin der Helfer gehört
 
 ## Begriffe
 - **Repository:** Projektordner für Programmcode, der sich jede Änderung merkt.
 - **GitHub:** Webseite, auf der solche Projektordner online liegen.
 - **Firebase:** Google-Dienst für die Datenbank, also den gemeinsamen Speicher der App.
+- **Cloud Function (Helfer):** kleines Programm, das bei Google im Hintergrund läuft, auch wenn kein Handy die App offen hat.
 - **Datenbank:** Speicher, in den alle gleichzeitig schreiben können und in dem Änderungen sofort bei allen erscheinen.
