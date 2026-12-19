@@ -70,8 +70,11 @@ Entschieden: **Variante A** (Firebase-Helfer, Tarif „Blaze“). Gebaut und in 
 - [x] Einstellungen in der App unter „Familie → Benachrichtigungen“ (mit Test-Nachricht)
 
 Noch zu tun:
-1. [ ] **Du (Handy geht):** Firebase auf Tarif „Blaze“ umstellen, Budget-Warnung bei 1 € einrichten.
-2. [ ] **Du (am Windows-PC):** Helfer zu Google hochladen (Anleitung von Claude; Befehl `firebase deploy --only functions`).
+1. [x] **Du:** Firebase auf Tarif „Blaze“ umgestellt (Rechnungskonto privat), Budget-Warnung 1 €.
+2. [x] **Du (Windows-Laptop):** Helfer hochgeladen („Deploy complete“). Erst im 3. Versuch, weil Google beim ersten Mal
+       seine Hilfskonten/Eventarc noch einrichten musste.
+       **Bei späteren Änderungen am Helfer:** neue ZIP von GitHub laden, entpacken, im Ordner `cmd` öffnen, dann
+       `cd functions && npm install && cd ..` und `firebase deploy --only functions`.
 3. [ ] **Alle:** in der App unter „Familie → Benachrichtigungen“: „Das bin ich“ wählen, „Auf diesem Handy einschalten“,
        Morgenlage-Uhrzeit und Einkauf einstellen, „Test-Nachricht“ ausprobieren.
 
