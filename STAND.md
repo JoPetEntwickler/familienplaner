@@ -69,10 +69,6 @@ Entschieden: **Variante A** (Firebase-Helfer, Tarif „Blaze“). Gebaut und in 
 - [x] **Aufgaben**: neue Aufgabe → nur die betroffene Person; erledigt → betroffene Person und wer sie eingetragen hat
 - [x] Einstellungen in der App unter „Familie → Benachrichtigungen“ (mit Test-Nachricht)
 
-## Version 5 (Aufgaben)
-- [x] Wiederkehrende Aufgaben (täglich, wöchentlich, alle 2 Wochen, monatlich, jährlich): beim Abhaken entsteht automatisch die nächste Runde; Haken wieder weg = nächste Runde wird gelöscht
-- [x] Aufgabenliste: ✕ steht wieder in derselben Zeile
-
 Noch zu tun:
 1. [ ] **Du (Handy geht):** Firebase auf Tarif „Blaze“ umstellen, Budget-Warnung bei 1 € einrichten.
 2. [ ] **Du (am Windows-PC):** Helfer zu Google hochladen (Anleitung von Claude; Befehl `firebase deploy --only functions`).
@@ -81,6 +77,10 @@ Noch zu tun:
 
 Technik: Helfer liegt im Ordner `functions/` (Region europe-west1, Belgien). Eine Prüfung pro Minute,
 dazu automatische Reaktion auf neue Aufgaben, Einkäufe und geänderte Termine.
+
+## Version 5 (Aufgaben)
+- [x] Wiederkehrende Aufgaben (täglich, wöchentlich, alle 2 Wochen, monatlich, jährlich): beim Abhaken entsteht automatisch die nächste Runde; Haken wieder weg = nächste Runde wird gelöscht
+- [x] Aufgabenliste: ✕ steht wieder in derselben Zeile
 
 ## Dateien der App
 - `index.html`: die App selbst
