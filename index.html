@@ -104,7 +104,13 @@ body.locked nav,body.locked main,body.locked #logout{display:none}
 .seg a{margin:0;border:0;min-height:40px;display:inline-flex;align-items:center;padding:0 18px;border-radius:9px;text-decoration:none;color:var(--mute);font-weight:700}
 .seg a[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
 .mhead{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:4px;color:var(--mute);font-size:13px;font-weight:700;text-align:center}
-.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.month{display:flex;flex-direction:column;gap:4px}
+.mw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;--lh:22px;--top:34px}
+.mw>.mc{grid-row:1}
+.mc .mev{margin-top:calc(var(--lanes,0)*var(--lh))}
+.mbar{grid-row:1;align-self:start;min-height:0;position:relative;z-index:1;height:19px;margin-top:calc(var(--top) + var(--ln)*var(--lh));margin-inline:0;padding:0 6px;border:0;border-radius:0;background:color-mix(in srgb,var(--t) 30%,var(--bg));color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;line-height:19px;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.mbar.cs{margin-inline-start:5px;border-top-left-radius:6px;border-bottom-left-radius:6px;border-left:4px solid var(--t)}
+.mbar.ce{margin-inline-end:5px;border-top-right-radius:6px;border-bottom-right-radius:6px}
 .mc{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:96px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:600;text-align:start;font-size:14px;overflow:hidden}
 .mc.out{background:var(--card);color:var(--mute)}
 .mc.now .dn{background:var(--red);color:var(--onpri);border-radius:99px;min-width:26px;text-align:center}
@@ -114,7 +120,7 @@ body.locked nav,body.locked main,body.locked #logout{display:none}
 .mc em{font-style:normal;font-size:13px;color:var(--mute);margin-top:2px}
 .mday{margin-top:20px}
 .mday h3{margin-bottom:12px}
-@media(max-width:700px){.mc{min-height:58px;padding:4px;align-items:center}.mc .dn{align-self:center}.mc .mev{display:flex;gap:3px;justify-content:center;margin-top:4px}.mc i{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:var(--t);margin:0}.mc i b,.mc em{display:none}}
+@media(max-width:700px){.mc{min-height:58px;padding:4px;align-items:center}.mc .dn{align-self:center}.mc .mev{display:flex;gap:3px;justify-content:center;margin-top:calc(4px + var(--lanes,0)*var(--lh))}.mc i{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:var(--t);margin:0}.mc i b,.mc em{display:none}.mw{--lh:9px;--top:31px}.mbar{height:6px;padding:0;font-size:0;pointer-events:none;background:var(--t);border:0!important}.mbar.cs{margin-inline-start:3px}.mbar.ce{margin-inline-end:3px}}
 .gate{max-width:640px}.gate p{font-size:17px;max-width:60ch}
 .gate .grp{margin-top:18px}
 details.rules{margin-top:20px;background:var(--card);border-radius:18px;padding:14px 18px}
@@ -541,8 +547,18 @@ function renderMonth(today){
  $('#moLabel').textContent=base.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
  const cells=[...Array(42)].map((_,i)=>{const d=new Date(first);d.setDate(first.getDate()+i);return d});
  const rows=cells[35].getMonth()!==base.getMonth()?35:42;
- $('#month').innerHTML=cells.slice(0,rows).map(d=>{const s=ymd(d),ev=eventsOn(d),out=d.getMonth()!==base.getMonth();
-  return`<button type="button" class="mc${out?' out':''}${s===today?' now':''}${s===selDay?' sel':''}" data-md="${s}" aria-label="${esc(fmtL(s))}: ${ev.length?ev.length+' Termine':'frei'}"><span class="dn">${d.getDate()}</span><span class="mev">${ev.slice(0,3).map(e=>`<i style="--t:${evCol(e)}"><b>${esc(e.title)}</b></i>`).join('')}${ev.length>3?`<em>+${ev.length-3} weitere</em>`:''}</span></button>`}).join('');
+ const multi=e=>!e.repeat&&endOf(e)>e.date;let html='';
+ for(let w=0;w<rows;w+=7){
+  const wd=cells.slice(w,w+7),evs=wd.map(eventsOn),seg=new Map();
+  evs.forEach((l,i)=>l.filter(multi).forEach(e=>{const g=seg.get(e.id);if(g)g.b=i;else seg.set(e.id,{e,a:i,b:i})}));
+  const segs=[...seg.values()].sort((x,y)=>x.a-y.a||(y.b-y.a)-(x.b-x.a)||(x.e.date<y.e.date?-1:1)),lanes=[];
+  segs.forEach(g=>{let k=lanes.findIndex(r=>r<g.a);if(k<0){k=lanes.length;lanes.push(-1)}lanes[k]=g.b;g.ln=k});
+  html+=`<div class="mw" style="--lanes:${lanes.length}">`+wd.map((d,i)=>{const s=ymd(d),all=evs[i],ev=all.filter(e=>!multi(e)),out=d.getMonth()!==base.getMonth();
+   return`<button type="button" class="mc${out?' out':''}${s===today?' now':''}${s===selDay?' sel':''}" style="grid-column:${i+1}" data-md="${s}" aria-label="${esc(fmtL(s))}: ${all.length?all.length+' Termine':'frei'}"><span class="dn">${d.getDate()}</span><span class="mev">${ev.slice(0,3).map(e=>`<i style="--t:${evCol(e)}"><b>${esc(e.title)}</b></i>`).join('')}${ev.length>3?`<em>+${ev.length-3} weitere</em>`:''}</span></button>`}).join('')
+   +segs.map(g=>{const ds=ymd(wd[g.a]),cs=ds===g.e.date,ce=ymd(wd[g.b])===endOf(g.e);
+   return`<button type="button" class="mbar${cs?' cs':''}${ce?' ce':''}" style="grid-column:${g.a+1}/${g.b+2};--ln:${g.ln};--t:${evCol(g.e)}" data-ev="${esc(g.e.id)}" data-day="${ds}" tabindex="-1" title="${esc(g.e.title)}: ${esc(fmtS(g.e.date))} bis ${esc(fmtS(endOf(g.e)))}">${esc(g.e.title)}</button>`}).join('')+'</div>';
+ }
+ $('#month').innerHTML=html;
  $('#mdayT').textContent=fmtL(selDay);
  const ev=eventsOn(parse(selDay));
  $('#mdayL').innerHTML=ev.map(e=>evChip(e,selDay)).join('')||'<div class="none">Keine Termine an diesem Tag.</div>';
