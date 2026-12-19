@@ -90,8 +90,6 @@ ul.list li.done .t{text-decoration:line-through;color:var(--mute)}
 .sw{display:flex;gap:8px;flex-wrap:wrap}
 .sw input{appearance:none;width:40px;height:40px;min-height:0;border-radius:50%;background:var(--c);border:3px solid var(--bg);outline:2px solid transparent;cursor:pointer;padding:0}
 .sw input:checked{outline:3px solid var(--ink)}
-.welcome{background:var(--card);border-radius:18px;padding:22px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
-.welcome p{margin:4px 0 0;max-width:60ch}
 .help{background:var(--card);border-radius:18px;padding:16px 18px;margin-top:24px}
 .help>p{margin:0 0 12px;max-width:70ch}
 .help h3{margin-top:0}
@@ -194,10 +192,6 @@ table.map{border-collapse:collapse;width:100%}table.map td{padding:6px 8px 6px 0
 </div>
 
 <section data-v="woche">
- <div class="welcome" id="welcome" hidden>
-  <div><h2>Willkommen!</h2><p>Leg zuerst eure Familienmitglieder an. Jede Person bekommt eine eigene Farbe, so siehst du auf einen Blick, wer welchen Termin hat.</p></div>
-  <a href="#familie" class="btn">Familie anlegen</a>
- </div>
  <nav class="seg" aria-label="Ansicht"><a href="#woche" id="segW">Woche</a><a href="#monat" id="segM">Monat</a></nav>
  <div id="weekBox">
  <div class="bar">
@@ -495,7 +489,6 @@ function render(){
  const ms=[...S.members].sort(byCreated),ts=[...S.types].sort(byCreated);
  $('#famTop').innerHTML=ms.map(m=>tag(m.id)).join('');
  $$('.whoSel').forEach(sel=>{const cur=sel.value;sel.innerHTML=`<option value="all">${sel.id==='ntWho'?'Familie':'Alle'}</option>`+ms.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');if([...sel.options].some(o=>o.value===cur))sel.value=cur});
- $('#welcome').hidden=!store||S.members.length>0;
 
  /* Woche */
  const m0=monday(wk),today=ymd(now),days=[...Array(7)].map((_,i)=>{const d=new Date(m0);d.setDate(m0.getDate()+i);return d});
