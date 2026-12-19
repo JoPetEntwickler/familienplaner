@@ -94,6 +94,10 @@ ul.list li.done .t{text-decoration:line-through;color:var(--mute)}
 .help{background:var(--card);border-radius:18px;padding:16px 18px;margin-top:24px}
 .help>p{margin:0 0 12px;max-width:70ch}
 .help h3{margin-top:0}
+.tgl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px;font-weight:700;margin-top:8px}
+.tgl input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--red)}
+.tgl input[type=time]{width:auto}
+#pushBox .f{max-width:320px}
 .alert{background:color-mix(in srgb,var(--red) 14%,var(--bg));border:2px solid var(--red);border-radius:18px;padding:16px 18px;margin-bottom:20px}
 .alert p{margin:4px 0 12px;max-width:70ch}
 footer.band{color:var(--mute);font-size:14px}
@@ -265,6 +269,18 @@ table.map{border-collapse:collapse;width:100%}table.map td{padding:6px 8px 6px 0
  </form>
  <ul class="list" id="mbList"></ul>
 
+ <div class="help" id="pushBox">
+  <h3>Benachrichtigungen</h3>
+  <p>Jede Person stellt das auf ihrem eigenen Handy ein.</p>
+  <label class="f">Das bin ich<select id="pMe"></select></label>
+  <p class="sub" id="pMeHint"></p>
+  <p id="pState" style="margin:12px 0 8px"></p>
+  <div class="grp"><button class="pri" type="button" id="pOn">Auf diesem Handy einschalten</button><button type="button" id="pOff" hidden>Auf diesem Handy ausschalten</button><button type="button" id="pTest" hidden>Test-Nachricht</button></div>
+  <label class="tgl"><input type="checkbox" id="pMorn"> Peters Morgenlage um <input type="time" id="pTime" value="07:00" aria-label="Uhrzeit der Morgenlage"> Uhr</label>
+  <label class="tgl"><input type="checkbox" id="pShop"> Neue Einträge auf der Einkaufsliste</label>
+  <p class="sub" style="margin-top:12px"><b>Aufgaben:</b> Du bekommst automatisch Bescheid, wenn jemand eine Aufgabe für dich einträgt und wenn eine Aufgabe erledigt wurde, die dich betrifft oder die du eingetragen hast.<br><b>Termine:</b> Beim Termin unter „Erinnerung“ einstellen. Die Erinnerung bekommen nur die Personen, für die der Termin ist (niemand gewählt = ganze Familie).</p>
+ </div>
+
  <div class="help">
   <h3>Terminarten</h3>
   <p class="sub">Die Terminart färbt den Hintergrund eines Termins ein. Der farbige Streifen links zeigt die Personen.</p>
@@ -317,6 +333,7 @@ table.map{border-collapse:collapse;width:100%}table.map td{padding:6px 8px 6px 0
    <label class="f">Wiederholen<select id="fRep"><option value="">nicht</option><option value="daily">jeden Tag</option><option value="weekly">jede Woche</option><option value="monthly">jeden Monat</option><option value="yearly">jedes Jahr</option></select></label>
    <label class="f" id="fUntilL">Wiederholen bis (optional)<input type="date" id="fUntil"></label>
   </div>
+  <label class="f fs">Erinnerung<select id="fRem"><option value="">keine</option><option value="0">zu Beginn</option><option value="5">5 Minuten vorher</option><option value="10">10 Minuten vorher</option><option value="15">15 Minuten vorher</option><option value="30">30 Minuten vorher</option><option value="60">1 Stunde vorher</option><option value="120">2 Stunden vorher</option><option value="1440">1 Tag vorher</option><option value="2880">2 Tage vorher</option></select><span class="sub" style="font-size:13px">Geht nur an die gewählten Personen. Bei ganztägigen Terminen gilt 8 Uhr als Beginn.</span></label>
   <label class="f fs">Ort<input id="fLoc" autocomplete="off" placeholder="z. B. Praxis Dr. Müller"></label>
   <label class="f fs">Notiz<textarea id="fNote" placeholder="z. B. Impfpass mitnehmen"></textarea></label>
   <div class="fs"><b>Links (z. B. zu einer PDF in Proton Drive)</b>
@@ -338,8 +355,8 @@ table.map{border-collapse:collapse;width:100%}table.map td{padding:6px 8px 6px 0
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COLS=['members','tasks','shopping','notes','types','imports'];
-const S={members:[],events:[],tasks:[],shopping:[],notes:[],types:[],imports:[],cfg:{emails:[]}};
+const COLS=['members','tasks','shopping','notes','types','imports','prefs'];
+const S={members:[],events:[],tasks:[],shopping:[],notes:[],types:[],imports:[],prefs:[],cfg:{emails:[]}};
 const PAL=['#e8432e','#2f6fde','#f2a30f','#8b5cf6','#0ea5a4','#db2777','#7c5c3b','#64748b','#16a34a','#0891b2'];
 const DEF_TYPES=[['familie','Familie','#f2a30f'],['arbeit-johannes','Arbeit Johannes','#2f6fde'],['arbeit-andrea','Arbeit Andrea','#8b5cf6'],['urlaub','Urlaub','#0ea5a4'],['mama-papa-zeit','Mama&Papa Zeit','#db2777']];
 const VIEWS=['woche','monat','aufgaben','einkauf','pinnwand','familie'];
@@ -454,7 +471,31 @@ const fail=e=>{console.warn(e);
   S._denied=true;render();
   if(!(store&&S.cfg.owner&&store.me===S.cfg.owner))setTimeout(()=>{if(store&&store.me!==S.cfg.owner)toast('Keine Berechtigung. Bitte die verwaltende Person, die Schutzregeln zu erneuern.')},2500);
  }else toast('Da hat etwas nicht geklappt. Bitte Internetverbindung prüfen.')};
-window.FP={start,stop,gate,fail};
+/* ---------- Benachrichtigungen ---------- */
+const myPrefs=()=>S.prefs.find(p=>p.email===store?.me)||{};
+function savePrefs(ch){if(!store)return;const me=store.me;put('prefs',me,{morning:'',shop:false,...myPrefs(),...ch,email:me,updated:Date.now()}).catch(()=>{})}
+let pushSt='';
+function renderPush(ms){
+ if(!store)return;const me=store.me,mine=ms.find(m=>m.email===me);
+ $('#pMe').innerHTML='<option value="">bitte wählen …</option>'+ms.map(m=>`<option value="${esc(m.id)}"${m.email===me?' selected':''}>${esc(m.name)}</option>`).join('');
+ $('#pMeHint').textContent=mine?'':'Bitte wähle aus, wer du bist. Nur dann bekommst du Erinnerungen zu deinen Terminen und Aufgaben.';
+ const st=pushSt||(!('Notification' in window)||!('serviceWorker' in navigator)?'unsupported':Notification.permission==='denied'?'denied':Notification.permission==='granted'&&localStorage.getItem('fp-push')?'on':'off');
+ $('#pState').textContent={on:'✓ Auf diesem Handy eingeschaltet.',off:'Auf diesem Handy noch ausgeschaltet.',busy:'Wird eingeschaltet …',denied:'Benachrichtigungen sind für die App blockiert. Einschalten in den Android-Einstellungen: Apps → 4Peters (oder Chrome) → Benachrichtigungen → erlauben. Danach hier noch einmal auf „Einschalten“ tippen.',unsupported:'Dieses Gerät oder dieser Browser kann keine Benachrichtigungen empfangen. Am besten die installierte App auf dem Handy benutzen.',error:'Das Einschalten hat nicht geklappt. Bitte später noch einmal versuchen.'}[st]||'';
+ $('#pOn').hidden=st==='on'||st==='unsupported';$('#pOn').disabled=st==='busy';$('#pOff').hidden=$('#pTest').hidden=st!=='on';
+ const p=myPrefs();$('#pMorn').checked=!!p.morning;if(p.morning&&document.activeElement!==$('#pTime'))$('#pTime').value=p.morning;$('#pShop').checked=!!p.shop;
+}
+$('#pMe').addEventListener('change',()=>{if(!store)return;const me=store.me,id=$('#pMe').value;
+ S.members.forEach(m=>{if(m.email===me&&m.id!==id){const x={...m};delete x.email;put('members',m.id,x).catch(()=>{})}});
+ const m=S.members.find(x=>x.id===id);if(m&&m.email!==me)put('members',m.id,{...m,email:me}).then(()=>toast('Verbunden: '+m.name)).catch(()=>{})});
+$('#pMorn').addEventListener('change',()=>savePrefs({morning:$('#pMorn').checked?($('#pTime').value||'07:00'):''}));
+$('#pTime').addEventListener('change',()=>{if($('#pTime').value){$('#pMorn').checked=true;savePrefs({morning:$('#pTime').value})}});
+$('#pShop').addEventListener('change',()=>savePrefs({shop:$('#pShop').checked}));
+$('#pOn').addEventListener('click',async()=>{if(!store?.push)return;pushSt='busy';render();
+ try{pushSt=await store.push.on();if(pushSt==='on')toast('Benachrichtigungen eingeschaltet')}catch(e){console.error(e);pushSt='error'}render()});
+$('#pOff').addEventListener('click',async()=>{try{await store?.push?.off();toast('Auf diesem Handy ausgeschaltet')}catch(e){console.error(e)}pushSt='off';render()});
+$('#pTest').addEventListener('click',async()=>{try{await store?.push?.test()}catch(e){console.error(e);toast('Test hat nicht geklappt')}});
+function note(n){if(n)toast((n.title||'')+(n.body?': '+n.body.split('\n')[0]:''))}
+window.FP={start,stop,gate,fail,note};
 $('#gCopyUrl').addEventListener('click',()=>{navigator.clipboard.writeText($('#gUrl').textContent).then(()=>toast('Adresse kopiert'),()=>toast('Kopieren ging nicht. Bitte abtippen.'))});
 $$('[data-copyrules]').forEach(b=>b.addEventListener('click',()=>{const t=b.parentElement.querySelector('[data-rules]')||$('[data-rules]');navigator.clipboard.writeText(t.textContent).then(()=>toast('Regeln kopiert'),()=>toast('Kopieren ging nicht. Bitte den Text markieren und kopieren.'))}));
 
@@ -521,7 +562,8 @@ function render(){
  $('#notes').innerHTML=[...S.notes].sort((a,b)=>(b.created||0)-(a.created||0)).map(n=>`<div class="note" style="--c:${col(n.who)}"><p>${esc(n.text)}</p><div class="m"><span>${esc(name(n.who)==='Alle'?'Familie':name(n.who))} · ${n.created?new Date(n.created).toLocaleDateString('de-DE',{day:'numeric',month:'short'}):''}</span><button class="x" type="button" data-del="notes:${esc(n.id)}" aria-label="Notiz entfernen">×</button></div></div>`).join('')||'<div class="none">Noch keine Notizen angepinnt.</div>';
 
  /* Familie */
- $('#mbList').innerHTML=ms.map(m=>`<li>${tag(m.id)}<span class="t"></span><button class="lnk" type="button" data-edit="members:${esc(m.id)}">Ändern</button><button class="x" type="button" data-del="members:${esc(m.id)}" aria-label="${esc(m.name)} entfernen">×</button></li>`).join('')||'<li class="none">Noch niemand angelegt.</li>';
+ $('#mbList').innerHTML=ms.map(m=>`<li>${tag(m.id)}<span class="t">${m.email?'<span class="sub" style="font-size:13px">📱 verbunden</span>':''}</span><button class="lnk" type="button" data-edit="members:${esc(m.id)}">Ändern</button><button class="x" type="button" data-del="members:${esc(m.id)}" aria-label="${esc(m.name)} entfernen">×</button></li>`).join('')||'<li class="none">Noch niemand angelegt.</li>';
+ renderPush(ms);
  $('#tpList').innerHTML=ts.map(t=>`<li>${ttag(t.id)}<span class="t"></span><button class="lnk" type="button" data-edit="types:${esc(t.id)}">Ändern</button><button class="x" type="button" data-del="types:${esc(t.id)}" aria-label="${esc(t.name)} entfernen">×</button></li>`).join('')||'<li class="none">Noch keine Terminarten.</li>';
  $('#impList').innerHTML=[...S.imports].sort((a,b)=>(b.created||0)-(a.created||0)).map(i=>`<li><span class="t">${esc(i.name)} <span class="sub">· ${esc(String(i.count|0))} Termine · ${i.created?new Date(i.created).toLocaleDateString('de-DE'):''}</span></span><button type="button" data-impdel="${esc(i.id)}">Import löschen</button></li>`).join('');
  const me=store?.me,own=S.cfg.owner,isOwn=!!me&&me===own;
@@ -576,6 +618,7 @@ function showDetail(id,day){
   <p class="meta">${esc(when)} · ${esc(timeTxt(e))}${rep?`<br><span class="sub">${esc(rep)}</span>`:''}</p>
   <div class="grp fs">${ws.length?ws.map(w=>tag(w)).join(''):'<span class="tag" style="--c:var(--ink)">Ganze Familie</span>'}${t?ttag(t.id):''}</div>
   ${e.location?`<div class="fs"><b>Ort</b>${esc(e.location)}</div>`:''}
+  ${typeof e.rem==='number'?`<div class="fs"><b>Erinnerung</b>${esc($('#fRem option[value="'+e.rem+'"]')?.textContent||e.rem+' Minuten vorher')}</div>`:''}
   ${e.note?`<div class="fs"><b>Notiz</b><div class="note-txt">${esc(e.note)}</div></div>`:''}
   ${(e.links||[]).filter(l=>okUrl(l.url)).length?`<div class="fs links"><b>Links</b>${e.links.filter(l=>okUrl(l.url)).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label&&l.label!=='Link'?l.label:l.url)}</a>`).join('')}</div>`:''}
   ${(e.att||[]).length?`<div class="fs"><b>Fotos</b><div class="thumbs">${e.att.map(a=>`<button class="thumb" type="button" data-view="${esc(a.id)}" aria-label="Foto ${esc(a.name||'')} groß anzeigen"><img data-fid="${esc(a.id)}" alt=""></button>`).join('')}</div></div>`:''}
@@ -606,7 +649,7 @@ function openForm(e,defDate){
  $('#fWho').innerHTML=ms.map(m=>`<label style="--c:${col(m.id)}"><input type="checkbox" value="${esc(m.id)}" id="fw-${esc(m.id)}"${sel.includes(m.id)?' checked':''}>${esc(m.name)}</label>`).join('')||'<span class="sub">Noch keine Personen angelegt (Bereich „Familie“).</span>';
  $('#fType').innerHTML='<option value="">keine</option>'+ts.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');$('#fType').value=typ(d.type)?d.type:'';
  $('#fRep').value=d.repeat||'';$('#fUntil').value=d.until||'';$('#fUntilL').hidden=!d.repeat;
- $('#fLoc').value=d.location||'';$('#fNote').value=d.note||'';$('#fLinkUrl').value='';$('#fPhoto').value='';
+ $('#fLoc').value=d.location||'';$('#fRem').value=typeof d.rem==='number'?String(d.rem):'';$('#fNote').value=d.note||'';$('#fLinkUrl').value='';$('#fPhoto').value='';
  drawLinks();drawAtt();openModal('#mForm');setTimeout(()=>$('#fTitle').focus(),50);
 }
 function drawLinks(){$('#fLinks').innerHTML=F.links.map((l,i)=>`<div class="grp"><span class="t" style="flex:1;overflow-wrap:anywhere">${esc(l.url)}</span><button class="x" type="button" data-rmlink="${i}" aria-label="Link entfernen">×</button></div>`).join('')}
@@ -624,6 +667,7 @@ $('#evForm').addEventListener('submit',async ev=>{ev.preventDefault();if(!F)retu
  const pend=$('#fLinkUrl').value.trim();if(pend)$('#fLinkAdd').click();
  const o=F.orig||{},repeat=$('#fRep').value,id=F.id||uid();
  const e={...o,id,title,date,time:$('#fTime').value,end,endTime:$('#fEndTime').value,whos:$$('#fWho input:checked').map(i=>i.value),type:$('#fType').value,repeat,until:repeat?$('#fUntil').value:'',location:$('#fLoc').value.trim(),note:$('#fNote').value.trim(),links:F.links,att:F.att.map(a=>({id:a.id,name:a.name||''})),created:o.created||Date.now(),updated:Date.now()};
+ {const rv=$('#fRem').value;if(rv==='')delete e.rem;else e.rem=+rv}
  delete e.who;if(repeat!==o.repeat){delete e.days;delete e.iv}if(!repeat){delete e.ex}
  e.last=lastOf(e);
  $('#fSave').disabled=true;
@@ -725,8 +769,8 @@ swatches('#mbSw','mc');swatches('#tpSw','tc');
 const pickCol=(nm,c)=>{const r=$$(`input[name=${nm}]`).find(x=>x.value===c)||$(`input[name=${nm}]`);r.checked=true};
 const on=(id,fn)=>$(id).addEventListener('submit',e=>{e.preventDefault();fn()});
 on('#tkForm',()=>{const t=$('#tkTitle').value.trim();if(!t)return $('#tkTitle').focus();const id=uid();
- put('tasks',id,{id,title:t,who:$('#tkWho').value,due:$('#tkDue').value,done:false,created:Date.now()}).catch(()=>{});$('#tkTitle').value='';$('#tkDue').value='';$('#tkTitle').focus()});
-on('#shForm',()=>{const n=$('#shName').value.trim();if(!n)return;const id=uid();put('shopping',id,{id,name:n,done:false,created:Date.now()}).catch(()=>{});$('#shName').value='';$('#shName').focus()});
+ put('tasks',id,{id,title:t,who:$('#tkWho').value,due:$('#tkDue').value,done:false,by:store?.me||'',created:Date.now()}).catch(()=>{});$('#tkTitle').value='';$('#tkDue').value='';$('#tkTitle').focus()});
+on('#shForm',()=>{const n=$('#shName').value.trim();if(!n)return;const id=uid();put('shopping',id,{id,name:n,done:false,by:store?.me||'',created:Date.now()}).catch(()=>{});$('#shName').value='';$('#shName').focus()});
 on('#ntForm',()=>{const t=$('#ntText').value.trim();if(!t)return $('#ntText').focus();const id=uid();put('notes',id,{id,text:t,who:$('#ntWho').value,created:Date.now()}).catch(()=>{});$('#ntText').value=''});
 function editMode(p,item){$('#'+p+'Edit').value=item?item.id:'';$('#'+p+'Name').value=item?item.name:'';$('#'+p+'Save').textContent=item?'Speichern':'Hinzufügen';$('#'+p+'Cancel').hidden=!item;if(item){pickCol(p==='mb'?'mc':'tc',item.color);$('#'+p+'Name').focus()}}
 function saveNamed(p,c,nm){const n=$('#'+p+'Name').value.trim();if(!n)return $('#'+p+'Name').focus();const ed=$('#'+p+'Edit').value,old=S[c].find(x=>x.id===ed),id=old?old.id:uid();
@@ -753,7 +797,7 @@ document.addEventListener('click',async e=>{
  else if(b.dataset.md){const s=b.dataset.md,d=parse(s),n=new Date();mo=(d.getFullYear()-n.getFullYear())*12+d.getMonth()-n.getMonth();selDay=s;render()}
  else if(b.dataset.tf){tf=b.dataset.tf;render()}
 });
-document.addEventListener('change',e=>{const t=e.target.dataset?.tog;if(!t)return;const[c,id]=t.split(':');const it=S[c]?.find(x=>x.id===id);if(it)put(c,id,{...it,done:e.target.checked,doneAt:Date.now()}).catch(()=>{})});
+document.addEventListener('change',e=>{const t=e.target.dataset?.tog;if(!t)return;const[c,id]=t.split(':');const it=S[c]?.find(x=>x.id===id);if(it)put(c,id,{...it,done:e.target.checked,doneAt:Date.now(),doneBy:e.target.checked?(store?.me||''):''}).catch(()=>{})});
 addEventListener('hashchange',()=>{closeModals();render()});
 setInterval(render,60000);
 render();
@@ -777,7 +821,31 @@ try{
    if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment')FP.gate('popup');
    else if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request')FP.gate('error',null,c)}
  });
- const out=()=>U.signOut(auth);
+ /* Benachrichtigungen (Firebase Cloud Messaging) */
+ let M=null,msgOn=false,me='';
+ const PK='fp-push';
+ async function pushOn(ask){
+  if(!('Notification' in window)||!('serviceWorker' in navigator))return 'unsupported';
+  M??=await import(B+'firebase-messaging.js');
+  if(!(await M.isSupported()))return 'unsupported';
+  if(ask&&Notification.permission==='default')await Notification.requestPermission();
+  if(Notification.permission!=='granted')return Notification.permission==='denied'?'denied':'off';
+  const reg=await navigator.serviceWorker.register('firebase-messaging-sw.js');
+  const msg=M.getMessaging(app);
+  const token=await M.getToken(msg,{serviceWorkerRegistration:reg});
+  const old=localStorage.getItem(PK);
+  if(old&&old!==token)F.deleteDoc(F.doc(db,'devices',old)).catch(()=>{});
+  await F.setDoc(F.doc(db,'devices',token),{token,email:me,updated:Date.now(),ua:navigator.userAgent.slice(0,150)});
+  localStorage.setItem(PK,token);
+  if(!msgOn){M.onMessage(msg,p=>FP.note(p.notification));msgOn=true}
+  return 'on';
+ }
+ async function pushOff(){
+  const t=localStorage.getItem(PK);localStorage.removeItem(PK);
+  if(t)await F.deleteDoc(F.doc(db,'devices',t)).catch(()=>{});
+  try{if(M)await M.deleteToken(M.getMessaging(app))}catch(e){}
+ }
+ const out=async()=>{if(localStorage.getItem(PK))await pushOff();U.signOut(auth)};
  $('#gLogout').addEventListener('click',out);$('#logout').addEventListener('click',out);
  let subs=[],evUnsub=null;const off=()=>{subs.forEach(f=>f());subs=[];evUnsub?.();evUnsub=null};
  const rows=s=>s.docs.map(d=>({...d.data(),id:d.id}));
@@ -785,12 +853,13 @@ try{
  U.onAuthStateChanged(auth,async user=>{
   off();FP.stop();
   if(!user)return FP.gate('login');
-  const me=(user.email||'').toLowerCase();
+  me=(user.email||'').toLowerCase();
   FP.gate('wait',me);
   let snap;
   try{snap=await F.getDoc(CD)}catch(e){return FP.gate(e.code==='permission-denied'?'denied':'error',me,e.code)}
   if(!snap.exists()){try{await F.setDoc(CD,{owner:me,emails:[me]})}catch(e){return FP.gate('denied',me,e.code)}}
   FP.start({me,
+   push:{on:()=>pushOn(true),off:pushOff,test:()=>F.setDoc(F.doc(db,'pings',String(Date.now())),{email:me,created:Date.now()})},
    sub(c,cb){subs.push(F.onSnapshot(F.collection(db,c),s=>cb(rows(s),s.metadata.fromCache),FP.fail))},
    subEvents(from,cb){evUnsub?.();evUnsub=F.onSnapshot(F.query(F.collection(db,'events'),F.where('last','>=',from)),s=>cb(rows(s)),FP.fail)},
    subCfg(cb){subs.push(F.onSnapshot(CD,s=>cb(s.exists()?s.data():{emails:[]}),e=>{if(e.code==='permission-denied'){off();FP.stop();FP.gate('denied',me)}else FP.fail(e)}))},
@@ -802,6 +871,8 @@ try{
    async setMany(c,items,prog){let n=0;for(const part of chunks(items)){const b=F.writeBatch(db);part.forEach(v=>b.set(F.doc(db,c,v.id),v));await b.commit();n+=part.length;prog?.(n)}},
    async delWhere(c,field,val){const s=await F.getDocs(F.query(F.collection(db,c),F.where(field,'==',val)));const ids=s.docs.map(d=>d.id);for(const part of chunks(ids)){const b=F.writeBatch(db);part.forEach(id=>b.delete(F.doc(db,c,id)));await b.commit()}return ids.length}
   });
+  // Handy schon angemeldet? Dann die Anmeldung still auffrischen.
+  if(localStorage.getItem(PK)&&'Notification' in window&&Notification.permission==='granted')pushOn(false).catch(e=>console.warn('push',e));
  });
 }catch(e){console.error(e);FP.gate('offline')}
 </script>
