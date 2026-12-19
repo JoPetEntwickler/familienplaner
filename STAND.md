@@ -57,6 +57,25 @@ Stand: 17. Dezember 2026 · **Die App läuft unabhängig von Claude:** https://j
 - [x] App heißt „4Peters“, neues Symbol (Variante B: weißes „4P“ auf Nachtblau)
 - Hinweis: Installierte Apps übernehmen neuen Namen und Symbol oft erst nach bis zu einem Tag.
   Sonst: Symbol entfernen und neu installieren (Anmeldung bleibt erhalten).
+- [x] Monatsansicht: mehrtägige Termine als durchgehender schmaler Balken am unteren Rand der Tageskacheln,
+      Punkte für eintägige Termine darüber. Balken laufen über das Wochenende in die nächste Zeile weiter.
+
+## Version 4 (Benachrichtigungen): ← **hier geht es weiter**
+Gewünscht:
+- [ ] Morgens eine Übersicht der Termine des Tages an alle
+- [ ] Persönliche Erinnerung vor einem Termin, nur an die Personen, für die der Termin ist
+- [ ] Push-Nachricht bei neuen Aufgaben und Einträgen auf der Einkaufsliste
+
+**Offene Fragen an dich (vor dem Bauen beantworten):**
+1. **A oder B?** Für Benachrichtigungen braucht es einen Helfer im Internet, der zur richtigen Zeit Nachrichten verschickt.
+   - **A) Firebase-Helfer (Cloud Functions):** pünktlich auf die Minute, neue Einträge sofort.
+     Braucht den Google-Tarif „Blaze“ mit Kreditkarte; bei einer Familie praktisch 0 €, mit Ausgabenlimit. (Empfehlung)
+   - **B) GitHub-Helfer (GitHub Actions):** kostenlos ohne Kreditkarte, aber 5–30 Minuten Verspätung.
+2. **Uhrzeit** der Morgen-Übersicht: feste Uhrzeit (z. B. 6:30 / 7:00) oder jede Person wählt selbst?
+3. **Einkauf/Aufgaben:** alle benachrichtigen oder für jede Person ein-/ausschaltbar?
+
+Geplant (technisch): Jede Person in „Familie“ bekommt ihre Google-Adresse zugeordnet, damit persönliche
+Erinnerungen nur bei ihr ankommen. Jedes Handy meldet sich einmal für Benachrichtigungen an.
 
 ## Dateien der App
 - `index.html`: die App selbst
